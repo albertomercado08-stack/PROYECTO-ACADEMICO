@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto de Mejora Educativa 2026-2029 - Colegio Alemán Santa María</title>
+    <!-- Tailwind CSS for Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #002D62; /* Azul Institucional Oscuro */
+            --secondary: #FFC72C; /* Amarillo Oro */
+            --accent: #E31C23; /* Rojo sutil para énfasis */
+            --text: #333333;
+            --bg-light: #F4F6F8;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* --- Slide Mechanics --- */
+        .slide-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateY(20px);
+            padding: 2rem 4rem 6rem 4rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        .slide::-webkit-scrollbar { width: 8px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background-color: #cbd5e0; border-radius: 20px; }
+
+        /* --- UI Components --- */
+        .btn-nav {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            position: fixed;
+            bottom: 2rem;
+            z-index: 50;
+        }
+        .btn-nav:hover { transform: scale(1.1); background-color: #004080; }
+        .btn-nav:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn-prev { right: 100px; }
+        .btn-next { right: 30px; }
+
+        .progress-bar-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            z-index: 50;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* --- Flip Cards (INTERACTIVIDAD MANUAL) --- */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+            height: 250px;
+            cursor: pointer;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.1);
+            border-radius: 12px;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .flip-card-front { background-color: white; color: var(--primary); border: 2px solid var(--primary); }
+        .flip-card-back { background-color: var(--primary); color: white; transform: rotateY(180deg); }
+
+        /* --- Mind Map --- */
+        .mind-map-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: center;
+            justify-items: center;
+        }
+        .mm-node {
+            background: white; padding: 1.5rem; border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center;
+            border-top: 4px solid var(--secondary); transition: transform 0.3s; width: 100%;
+        }
+        .mm-node:hover { transform: translateY(-5px); }
+        .mm-center {
+            background: var(--primary); color: white; width: 150px; height: 150px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; box-shadow: 0 0 20px rgba(0,45,98,0.3); z-index: 5;
+        }
+
+        /* --- Tabs System (Slide 8) --- */
+        .tab-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #e2e8f0;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s;
+        }
+        .tab-btn.active-tab {
+            background-color: var(--primary);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 0 8px 8px 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--primary);
+        }
+        .tab-content.active-content {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- Drag and Drop --- */
+        .drop-zone {
+            min-height: 120px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 10px;
+            transition: all 0.3s;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .drop-zone.drag-over, .drop-zone.zone-selected {
+            background: #ebf8ff;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0,45,98,0.2);
+        }
+        .drop-zone.correct { border-color: #48BB78; background: #F0FFF4; cursor: default; }
+        
+        .draggable {
+            background: white;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: grab;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.9rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .draggable:hover { transform: translateY(-2px); }
+        .draggable.dragging { opacity: 0.5; }
+        .draggable.selected {
+            background-color: #FEFCBF; /* Highlight selection */
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 0 8px rgba(255, 199, 44, 0.6);
+        }
+        .draggable.success {
+            background-color: #C6F6D5;
+            border-left-color: #2F855A;
+            cursor: default;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 1rem 1rem 5rem 1rem; justify-content: flex-start; }
+            .mind-map-container { grid-template-columns: 1fr; }
+            .btn-prev { right: 80px; bottom: 1rem; }
+            .btn-next { right: 1rem; bottom: 1rem; }
+            .flip-card { height: 200px; }
+            h1 { font-size: 1.5rem; }
+            h2 { font-size: 1.25rem; }
+            .tab-btn { font-size: 0.8rem; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="slide-container" id="app">
+        <!-- SLIDE 1: PORTADA -->
+        <div class="slide active">
+            <div class="flex flex-col items-center justify-center h-full text-center">
+                <div class="mb-6 animate-bounce text-6xl text-yellow-500"><i class="fa-solid fa-shield-halved"></i></div>
+                <h2 class="text-xl text-gray-500 tracking-widest uppercase mb-2">Unidad Educativa Católica</h2>
+                <h1 class="text-4xl md:text-5xl font-bold text-blue-900 mb-4">Alemán Santa María</h1>
+                <div class="w-24 h-1 bg-yellow-400 mb-8"></div>
+                <h3 class="text-2xl font-semibold mb-2">PROYECTO DE MEJORA EDUCATIVA</h3>
+                <h3 class="text-3xl font-bold text-blue-800 mb-8">2026 – 2029</h3>
+                <div class="bg-white p-6 rounded-lg shadow-lg max-w-2xl w-full border-l-4 border-yellow-400">
+                    <p class="mb-2"><strong>Postulante:</strong> M.Sc. Sandy Jhoana Salazar Vargas</p>
+                    <p class="mb-2"><strong>Cargo:</strong> Subdirección (Nivel Inicial y Primaria)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: RESUMEN Y MARCO -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-blue-900 mb-4 border-b-2 border-yellow-400 inline-block">Resumen Ejecutivo y Marco Institucional</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-full overflow-y-auto pb-20">
+                <div class="space-y-4 text-justify">
+                    <p class="text-lg">Propuesta integral de gestión orientada a <strong>elevar la calidad educativa</strong> y fortalecer la identidad institucional.</p>
+                    <p class="text-sm text-gray-700">Una hoja de ruta ejecutiva que articula visión, diagnóstico y estrategias concretas, respetando los valores fundacionales católico-postelianos y el sello alemán.</p>
+                    <div class="bg-blue-50 p-4 rounded-md border-l-4 border-blue-900 mt-4">
+                        <h4 class="font-bold text-blue-900 mb-1">Visión del Proyecto 2029</h4>
+                        <p class="text-xs">Consolidar una formación holística inspirada en "La Misericordia de Dios" y una educación científico-tecnológica de vanguardia.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <div class="bg-blue-900 text-white p-5 rounded-xl shadow-lg border-l-8 border-yellow-400">
+                        <div class="flex items-center mb-2"><i class="fa-solid fa-bullseye text-yellow-400 text-xl mr-2"></i><h3 class="font-bold text-lg uppercase tracking-wider">Misión Actual</h3></div>
+                        <p class="text-xs leading-relaxed text-justify">Somos una Institución educativa católica inspirada desde el mensaje y valores del evangelio y el Carisma posteliano “La Misericordia de Dios” que posee una educación de calidad y contribuye a la formación holística de los estudiantes ofertando un currículo acorde al desarrollo científico, tecnológico para fortalecer la humanización y la convivencia armónica de las personas, pueblos y culturas en equilibrio con la naturaleza.</p>
+                    </div>
+                    <div class="bg-white text-blue-900 p-5 rounded-xl shadow-lg border border-gray-200 border-l-8 border-blue-600">
+                        <div class="flex items-center mb-2"><i class="fa-solid fa-eye text-blue-600 text-xl mr-2"></i><h3 class="font-bold text-lg uppercase tracking-wider">Visión Actual</h3></div>
+                        <p class="text-xs leading-relaxed text-justify text-gray-800">Promover una educación católica, humanística, tecnológica de calidad para los estudiantes de 4 a 18 años, acorde con un diseño curricular, que les permita afrontar exitosamente los desafíos que platea la realidad actual en constante cambio.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: DIAGNOSTICO -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-blue-900 mb-4">Diagnóstico Situacional</h2>
+            <p class="mb-8 text-lg text-gray-600">Construido a partir de la observación cotidiana y análisis profesional.</p>
+            <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-red-500 text-center max-w-4xl mx-auto">
+                <i class="fa-solid fa-stethoscope text-5xl text-red-500 mb-4"></i>
+                <h3 class="text-2xl font-bold mb-4">Enfoque por Brechas</h3>
+                <p class="text-lg">Identificación de áreas críticas donde existe distancia entre el "ser" actual y el "deber ser".</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: FLIP CARDS MANUALES -->
+        <div class="slide">
+            <h2 class="text-2xl font-bold text-blue-900 mb-6 text-center">Brechas Identificadas (Haz Clic para Girar)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><i class="fa-solid fa-book-open text-4xl mb-3 text-blue-800"></i><h4 class="font-bold">Lectoescritura</h4></div><div class="flip-card-back"><h5 class="font-bold text-sm mb-2">Causa:</h5><p class="text-xs">Rezago pospandemia y metodologías tradicionales.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><i class="fa-solid fa-calculator text-4xl mb-3 text-yellow-500"></i><h4 class="font-bold">Matemáticas</h4></div><div class="flip-card-back"><h5 class="font-bold text-sm mb-2">Causa:</h5><p class="text-xs">Enseñanza mecánica sin material concreto.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><i class="fa-solid fa-users text-4xl mb-3 text-green-600"></i><h4 class="font-bold">Convivencia</h4></div><div class="flip-card-back"><h5 class="font-bold text-sm mb-2">Causa:</h5><p class="text-xs">Falta de plan actualizado y disciplina tradicional.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><i class="fa-solid fa-laptop-code text-4xl mb-3 text-purple-600"></i><h4 class="font-bold">Tecnología</h4></div><div class="flip-card-back"><h5 class="font-bold text-sm mb-2">Causa:</h5><p class="text-xs">Falta de alfabetización digital docente.</p></div></div></div>
+                <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front"><i class="fa-solid fa-church text-4xl mb-3 text-red-700"></i><h4 class="font-bold">Identidad</h4></div><div class="flip-card-back"><h5 class="font-bold text-sm mb-2">Causa:</h5><p class="text-xs">Necesidad de revitalizar pastoral.</p></div></div></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: MAPA CONCEPTUAL -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-center text-blue-900 mb-8">Ejes Estratégicos (6 Pilares Temáticos)</h2>
+            <div class="mind-map-container max-w-5xl mx-auto">
+                <div class="mm-node"><i class="fa-solid fa-book text-blue-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">1. Lectoescritura</h4></div>
+                <div class="mm-node"><i class="fa-solid fa-square-root-variable text-yellow-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">2. Matemáticas</h4></div>
+                <div class="mm-node"><i class="fa-solid fa-hands-holding-circle text-green-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">3. Convivencia</h4></div>
+                <div class="col-span-3 flex justify-center my-4"><div class="mm-center text-center animate-pulse"><div class="flex flex-col"><span class="text-xs uppercase">Plan</span><span class="text-2xl font-bold">2026</span><span class="text-2xl font-bold">2029</span></div></div></div>
+                <div class="mm-node"><i class="fa-solid fa-microchip text-purple-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">4. Tecnología</h4></div>
+                <div class="mm-node"><i class="fa-solid fa-cross text-red-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">5. Identidad</h4></div>
+                <div class="mm-node"><i class="fa-solid fa-chalkboard-user text-indigo-600 text-2xl mb-2"></i><h4 class="font-bold text-sm">6. Talento Humano</h4></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: EJE 1 -->
+        <div class="slide">
+            <div class="flex items-center mb-6"><div class="bg-blue-900 text-white p-3 rounded-full mr-4"><i class="fa-solid fa-book fa-2x"></i></div><h2 class="text-3xl font-bold text-blue-900">1. Excelencia en Lectoescritura</h2></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div><h3 class="text-xl font-semibold mb-4 text-blue-800">Líneas de Acción</h3><ul class="space-y-3 list-disc pl-5"><li><strong>Metodologías:</strong> Conciencia fonológica.</li><li><strong>Hora de Lectura:</strong> Diaria, 10-15 min.</li><li><strong>Refuerzo:</strong> Diagnóstico y planes individuales.</li></ul></div>
+                <div><img src="https://placehold.co/600x300?text=Lectura" class="rounded-lg shadow-md w-full object-cover"></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: EJE 2 -->
+        <div class="slide">
+            <div class="flex items-center mb-6"><div class="bg-yellow-500 text-white p-3 rounded-full mr-4"><i class="fa-solid fa-calculator fa-2x"></i></div><h2 class="text-3xl font-bold text-blue-900">2. Matemáticas y Lógica</h2></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div><img src="https://placehold.co/600x300?text=Matemáticas" class="rounded-lg shadow-md w-full object-cover mb-4"></div>
+                <div><h3 class="text-xl font-semibold mb-4 text-blue-800">Estrategias</h3><ul class="space-y-4"><li><strong>ABP:</strong> Aprendizaje basado en problemas reales.</li><li><strong>Club de Matemáticas:</strong> Para talentos y nivelación.</li><li><strong>Material Concreto:</strong> Regletas y bloques.</li></ul></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: EJE 3 - CONVIVENCIA (PESTAÑAS INTERACTIVAS) -->
+        <div class="slide">
+            <div class="flex items-center mb-6"><div class="bg-green-600 text-white p-3 rounded-full mr-4"><i class="fa-solid fa-hands-holding-child fa-2x"></i></div><h2 class="text-3xl font-bold text-blue-900">3. Convivencia Escolar</h2></div>
+            <p class="mb-4 text-sm text-gray-500">Selecciona una pestaña para ver el detalle de implementación:</p>
+            
+            <div class="w-full max-w-4xl mx-auto">
+                <div class="flex">
+                    <div class="tab-btn active-tab" onclick="openTab(event, 'bullying')">Plan Anti-Bullying</div>
+                    <div class="tab-btn" onclick="openTab(event, 'disciplina')">Disciplina Positiva</div>
+                    <div class="tab-btn" onclick="openTab(event, 'valores')">Valores y Participación</div>
+                </div>
+                
+                <div id="bullying" class="tab-content active-content">
+                    <h4 class="font-bold text-lg mb-2 text-blue-900">Programa Escolar Anti-Acoso</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-sm">
+                        <li><strong>Estudiantes Defensores:</strong> Capacitación para que pares intervengan pacíficamente.</li>
+                        <li><strong>Canales Seguros:</strong> Buzones físicos y digitales para reportes confidenciales.</li>
+                        <li><strong>Protocolos de Intervención:</strong> Ruta clara de acción inmediata ante incidentes.</li>
+                        <li><strong>Campañas:</strong> Sensibilización continua (Teatro, Murales).</li>
+                    </ul>
+                </div>
+
+                <div id="disciplina" class="tab-content">
+                    <h4 class="font-bold text-lg mb-2 text-blue-900">Enfoque Formativo y Restaurativo</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-sm">
+                        <li><strong>Justicia Restaurativa:</strong> Reparación del daño mediante diálogo y reflexión, no solo sanción.</li>
+                        <li><strong>Acuerdos de Aula:</strong> Normas construidas participativamente con los estudiantes.</li>
+                        <li><strong>Educación Socioemocional:</strong> Tutorías semanales para manejo de emociones y empatía.</li>
+                    </ul>
+                </div>
+
+                <div id="valores" class="tab-content">
+                    <h4 class="font-bold text-lg mb-2 text-blue-900">Cultura de Paz y Familia</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-sm">
+                        <li><strong>Valor del Mes:</strong> Trabajo transversal de virtudes cristianas en todas las materias.</li>
+                        <li><strong>Consejo de Estudiantes:</strong> Voz activa desde 4º de primaria en la toma de decisiones.</li>
+                        <li><strong>Escuela para Padres:</strong> Talleres sobre crianza respetuosa y límites en el hogar.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: EJE 4 - TECNOLOGÍA (SIN TABLETS) -->
+        <div class="slide">
+            <div class="flex items-center mb-6"><div class="bg-purple-600 text-white p-3 rounded-full mr-4"><i class="fa-solid fa-robot fa-2x"></i></div><h2 class="text-3xl font-bold text-blue-900">4. Innovación Tecnológica</h2></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-6">
+                    <div class="bg-white p-5 rounded-lg border-l-4 border-purple-600 shadow-md">
+                        <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-desktop text-purple-600 mr-2"></i>Infraestructura y Acceso</h4>
+                        <ul class="text-sm space-y-2">
+                            <li><strong>Aulas Digitales:</strong> Dotación de Proyector Multimedia y PC para docente en cada aula.</li>
+                            <li><strong>Sala de Computación:</strong> Renovación de equipos para garantizar 1 PC por cada 2 alumnos.</li>
+                            <li><strong>Conectividad:</strong> Mejora de la red para uso pedagógico.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border-l-4 border-purple-600 shadow-md">
+                        <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-code text-purple-600 mr-2"></i>Alfabetización Digital</h4>
+                        <ul class="text-sm space-y-2">
+                            <li><strong>Pensamiento Computacional:</strong> Uso de Scratch para lógica desde primaria.</li>
+                            <li><strong>Ciudadanía Digital:</strong> Uso seguro y ético de internet.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div><img src="https://placehold.co/600x400?text=Sala+de+Computación" class="rounded-lg shadow-lg w-full object-cover"></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: EJE 5 - IDENTIDAD -->
+        <div class="slide">
+            <div class="flex items-center mb-6"><div class="bg-red-700 text-white p-3 rounded-full mr-4"><i class="fa-solid fa-church fa-2x"></i></div><h2 class="text-3xl font-bold text-blue-900">5. Identidad Institucional</h2></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Carisma -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-yellow-400">
+                    <h3 class="font-bold text-xl text-blue-900 mb-4 text-center">Carisma Posteliano</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start"><i class="fa-solid fa-check text-yellow-500 mt-1 mr-2"></i><span><strong>Manual de Identidad:</strong> Material adaptado para niños sobre Santa María Postel.</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-yellow-500 mt-1 mr-2"></i><span><strong>Pastoral Activa:</strong> Proyectos de voluntariado y servicio social (Misericordia).</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-yellow-500 mt-1 mr-2"></i><span><strong>Celebraciones:</strong> Semana Posteliana (17 de Julio) con énfasis formativo.</span></li>
+                    </ul>
+                </div>
+                
+                <!-- Sello Alemán -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-black">
+                    <h3 class="font-bold text-xl text-blue-900 mb-4 text-center">Sello Alemán</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start"><i class="fa-solid fa-check text-gray-800 mt-1 mr-2"></i><span><strong>Cultura de Excelencia:</strong> Fomento del orden, puntualidad y rigor académico.</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-gray-800 mt-1 mr-2"></i><span><strong>Tradiciones:</strong> Eventos como Oktoberfest infantil o San Martín (Farolitos).</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-gray-800 mt-1 mr-2"></i><span><strong>Intercambio Cultural:</strong> Proyectos virtuales o por correspondencia con pares alemanes.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: EJE 6 - TALENTO HUMANO -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-blue-900 mb-6">6. Desarrollo Docente y Calidad</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-800">
+                    <div class="flex items-center mb-4"><i class="fa-solid fa-chalkboard-user text-2xl text-blue-800 mr-3"></i><h4 class="font-bold text-lg">Talento Humano</h4></div>
+                    <ul class="list-disc pl-5 text-sm space-y-2">
+                        <li><strong>Plan Individual:</strong> Hoja de ruta de capacitación anual por docente.</li>
+                        <li><strong>Metodologías Activas:</strong> Foco en ABP y Pedagogía moderna.</li>
+                        <li><strong>Mentoría:</strong> Acompañamiento a docentes nuevos.</li>
+                        <li><strong>Incentivos:</strong> Reconocimiento al mérito y la innovación.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-600">
+                    <div class="flex items-center mb-4"><i class="fa-solid fa-chart-line text-2xl text-green-600 mr-3"></i><h4 class="font-bold text-lg">Gestión de Calidad</h4></div>
+                    <ul class="list-disc pl-5 text-sm space-y-2">
+                        <li><strong>Comité de Calidad:</strong> Equipo multidisciplinario de seguimiento.</li>
+                        <li><strong>Ciclo PHVA:</strong> Planificar, Hacer, Verificar, Actuar.</li>
+                        <li><strong>Transparencia:</strong> Rendición de cuentas a la comunidad.</li>
+                        <li><strong>Optimización:</strong> Procesos administrativos eficientes.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: FASES DETALLADAS -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-blue-900 mb-8 text-center">Fases de Implementación 2026-2029</h2>
+            <div class="relative border-l-4 border-blue-900 ml-6 space-y-8">
+                <div class="relative pl-8">
+                    <div class="absolute -left-3 top-0 bg-yellow-400 w-6 h-6 rounded-full border-2 border-white"></div>
+                    <h3 class="font-bold text-xl text-blue-900">2026: Planificación e Inicio (Cimientos)</h3>
+                    <p class="text-sm text-gray-600 mt-1">Conformación de Comités (Convivencia, Calidad). Inicio de capacitación docente en metodologías activas. Piloto de Hora de Lectura y equipamiento inicial de aulas digitales.</p>
+                </div>
+                <div class="relative pl-8">
+                    <div class="absolute -left-3 top-0 bg-blue-600 w-6 h-6 rounded-full border-2 border-white"></div>
+                    <h3 class="font-bold text-xl text-blue-900">2027: Implementación y Desarrollo (Despliegue)</h3>
+                    <p class="text-sm text-gray-600 mt-1">Ejecución plena de programas académicos. 100% de aulas equipadas con proyector. Plataforma de gestión integral activa. Ferias tecnológicas y literarias consolidadas.</p>
+                </div>
+                <div class="relative pl-8">
+                    <div class="absolute -left-3 top-0 bg-blue-800 w-6 h-6 rounded-full border-2 border-white"></div>
+                    <h3 class="font-bold text-xl text-blue-900">2028: Consolidación y Expansión (Madurez)</h3>
+                    <p class="text-sm text-gray-600 mt-1">Cultura de convivencia pacífica establecida. Resultados académicos medibles al alza. Proyección externa (liderazgo local). Innovaciones avanzadas y sostenibilidad financiera.</p>
+                </div>
+                <div class="relative pl-8">
+                    <div class="absolute -left-3 top-0 bg-green-500 w-6 h-6 rounded-full border-2 border-white"></div>
+                    <h3 class="font-bold text-xl text-blue-900">2029: Evaluación y Sostenibilidad (Cosecha)</h3>
+                    <p class="text-sm text-gray-600 mt-1">Evaluación final de impacto vs. línea base. Institucionalización de las mejores prácticas en el PEI. Transición ordenada y planificación estratégica hacia el 2030.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: SEGUIMIENTO -->
+        <div class="slide">
+            <h2 class="text-3xl font-bold text-blue-900 mb-6">Seguimiento</h2>
+            <div class="bg-gray-800 text-white p-6 rounded-xl shadow-2xl text-center">
+                <i class="fa-solid fa-magnifying-glass-chart text-6xl text-yellow-400 mb-4"></i>
+                <h4 class="text-xl font-bold">Gestión basada en evidencia</h4>
+                <p class="mt-4">Recolección de datos, reuniones trimestrales y transparencia.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: ACTIVIDAD (TAP & DROP) -->
+        <div class="slide">
+            <h2 class="text-2xl font-bold text-blue-900 mb-2 text-center">Actividad Final</h2>
+            <p class="text-center text-sm text-gray-500 mb-6"><strong>Instrucciones:</strong> Haz CLIC en una ficha para seleccionarla y luego CLIC en su categoría correcta.</p>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-6 min-h-[50px]" id="draggables-container">
+                <div class="draggable" draggable="true" data-category="mat">Club de Matemáticas</div>
+                <div class="draggable" draggable="true" data-category="lec">Hora de Lectura</div>
+                <div class="draggable" draggable="true" data-category="con">Buzón Anti-Bullying</div>
+                <div class="draggable" draggable="true" data-category="tec">Scratch</div>
+                <div class="draggable" draggable="true" data-category="ide">Manual Posteliano</div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 w-full">
+                <div class="drop-zone" data-category="lec"><h5 class="text-center font-bold text-blue-900 text-sm pointer-events-none"><i class="fa-solid fa-book"></i> Lectura</h5></div>
+                <div class="drop-zone" data-category="mat"><h5 class="text-center font-bold text-yellow-600 text-sm pointer-events-none"><i class="fa-solid fa-calculator"></i> Matemáticas</h5></div>
+                <div class="drop-zone" data-category="con"><h5 class="text-center font-bold text-green-600 text-sm pointer-events-none"><i class="fa-solid fa-hands-holding-child"></i> Convivencia</h5></div>
+                <div class="drop-zone" data-category="tec"><h5 class="text-center font-bold text-purple-600 text-sm pointer-events-none"><i class="fa-solid fa-robot"></i> Tecnología</h5></div>
+                <div class="drop-zone" data-category="ide"><h5 class="text-center font-bold text-red-700 text-sm pointer-events-none"><i class="fa-solid fa-church"></i> Identidad</h5></div>
+                <div class="drop-zone flex items-center justify-center bg-gray-200 cursor-default"><p class="text-xs text-gray-500">Resultado</p></div>
+            </div>
+            
+            <div id="success-msg" class="hidden mt-4 text-center text-green-600 font-bold text-xl animate-bounce">
+                ¡Excelente! Proyecto Comprendido.
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION BUTTONS -->
+    <button class="btn-nav btn-prev" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="btn-nav btn-next" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <script>
+    (function() {
+        // --- Funciones Globales para HTML Inline ---
+        window.openTab = function(evt, tabName) {
+            // Esconder contenidos
+            var contents = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active-content");
+            }
+            // Desactivar botones
+            var buttons = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active-tab");
+            }
+            // Activar selección
+            document.getElementById(tabName).classList.add("active-content");
+            if (evt) evt.currentTarget.classList.add("active-tab");
+        };
+
+        // --- Inicialización Segura ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // State Management
+                let currentSlide = 0;
+                const slides = document.querySelectorAll('.slide');
+                const totalSlides = slides.length;
+                const progressBar = document.getElementById('progressBar');
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+
+                // Navigation Logic
+                function updateUI() {
+                    slides.forEach((slide, index) => {
+                        slide.classList.remove('active');
+                        if (index === currentSlide) slide.classList.add('active');
+                    });
+                    const progress = ((currentSlide + 1) / totalSlides) * 100;
+                    if(progressBar) progressBar.style.width = `${progress}%`;
+                    
+                    if(prevBtn) prevBtn.disabled = currentSlide === 0;
+                    if(nextBtn) nextBtn.disabled = currentSlide === totalSlides - 1;
+                }
+
+                if(prevBtn) prevBtn.onclick = () => { if (currentSlide > 0) { currentSlide--; updateUI(); } };
+                if(nextBtn) nextBtn.onclick = () => { if (currentSlide < totalSlides - 1) { currentSlide++; updateUI(); } };
+
+                // Keyboard Navigation
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight' && currentSlide < totalSlides - 1) { currentSlide++; updateUI(); }
+                    if (e.key === 'ArrowLeft' && currentSlide > 0) { currentSlide--; updateUI(); }
+                });
+
+                // Flip Cards Logic (Slide 4)
+                const flipCards = document.querySelectorAll('.flip-card');
+                flipCards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        card.classList.toggle('flipped');
+                    });
+                });
+
+                // --- Universal Tap & Drop Logic (Slide 14) ---
+                let selectedDraggable = null;
+                const draggables = document.querySelectorAll('.draggable');
+                const dropZones = document.querySelectorAll('.drop-zone');
+
+                // Helper: Handle successful drop
+                function attemptDrop(draggable, zone) {
+                    const dCat = draggable.getAttribute('data-category');
+                    const zCat = zone.getAttribute('data-category');
+                    
+                    if (dCat === zCat) {
+                        zone.appendChild(draggable);
+                        zone.classList.add('correct');
+                        draggable.classList.add('success');
+                        draggable.classList.remove('selected');
+                        draggable.setAttribute('draggable', 'false');
+                        selectedDraggable = null;
+                        checkCompletion();
+                    } else {
+                        draggable.classList.add('animate-pulse'); // Visual feedback error
+                        setTimeout(() => draggable.classList.remove('animate-pulse'), 500);
+                    }
+                }
+
+                function checkCompletion() {
+                    const container = document.getElementById('draggables-container');
+                    if (container && container.children.length === 0) {
+                        const msg = document.getElementById('success-msg');
+                        if(msg) msg.classList.remove('hidden');
+                    }
+                }
+
+                // 1. Selection Logic
+                draggables.forEach(elem => {
+                    // Click/Tap Selection
+                    elem.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (elem.classList.contains('success')) return;
+
+                        if (selectedDraggable === elem) {
+                            elem.classList.remove('selected');
+                            selectedDraggable = null;
+                        } else {
+                            if (selectedDraggable) selectedDraggable.classList.remove('selected');
+                            selectedDraggable = elem;
+                            elem.classList.add('selected');
+                        }
+                    });
+
+                    // Desktop Drag Start
+                    elem.addEventListener('dragstart', () => {
+                        elem.classList.add('dragging');
+                        selectedDraggable = elem; 
+                    });
+                    elem.addEventListener('dragend', () => {
+                        elem.classList.remove('dragging');
+                        if (!elem.classList.contains('success')) selectedDraggable = null;
+                    });
+                });
+
+                // 2. Drop Logic
+                dropZones.forEach(zone => {
+                    // Click/Tap Drop
+                    zone.addEventListener('click', () => {
+                        if (selectedDraggable && !zone.classList.contains('correct')) {
+                            attemptDrop(selectedDraggable, zone);
+                        }
+                    });
+
+                    // Desktop Drop
+                    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+                    zone.addEventListener('dragleave', () => { zone.classList.remove('drag-over'); });
+                    zone.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        zone.classList.remove('drag-over');
+                        const draggable = document.querySelector('.dragging');
+                        if (draggable) attemptDrop(draggable, zone);
+                    });
+                });
+
+                // Start Presentation
+                updateUI();
+                console.log("Presentation Ready");
+
+            } catch (err) {
+                console.error("Critical Error:", err);
+                document.body.innerHTML = "<div style='color:red; padding:20px; text-align:center;'>Error loading presentation. Please refresh.</div>";
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
